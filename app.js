@@ -7,6 +7,18 @@ japanese.meta = document.querySelector('meta[name="description"]').content;
 window.translations.ja = japanese;
 const supported = ['ja','en','es','pt-BR'];
 const selector = document.querySelector('#language');
+const demos = document.querySelector('#mushelf-videos');
+const demoGrid = document.querySelector('#mushelf-video-grid');
+const japaneseVideos = document.querySelector('#mushelf-japanese-videos');
+function renderVideos(language) {
+  demos.hidden = language !== 'ja';
+  if (demos.hidden) {
+    demoGrid.querySelectorAll('video').forEach(video => video.pause());
+    demoGrid.replaceChildren();
+  } else if (!demoGrid.childElementCount) {
+    demoGrid.append(japaneseVideos.content.cloneNode(true));
+  }
+}
 function renderScreenshots(language) {
   const gallery = document.querySelector('#screenshot-grid');
   gallery.replaceChildren();
@@ -40,6 +52,7 @@ function setLanguage(language, persist = false) {
     const url = new URL(window.workshopApps[0].playUrl); url.searchParams.set('hl',language); link.href = url.href;
   });
   renderScreenshots(language);
+  renderVideos(language);
   if (persist) {
     try { localStorage.setItem('norichan-language',language); } catch {}
     try { const url = new URL(location.href); url.searchParams.set('lang',language); history.replaceState(null,'',url); } catch {}
